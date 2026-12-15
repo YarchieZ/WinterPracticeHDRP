@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Dither: 0.85
-    - _Height: 270
+    - _Height: 500
     - _Levels: 32
     m_Colors: []
   m_BuildTextureStacks: []
