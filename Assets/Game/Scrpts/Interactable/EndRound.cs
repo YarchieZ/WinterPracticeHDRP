@@ -6,23 +6,27 @@ using Vector3 = UnityEngine.Vector3;
 
 public class EndRound : MonoBehaviour, IInteractable
 {
-    [SerializeField] private PlayerController player;
+    [SerializeField] Transform ZeroPoss;
     [SerializeField] private string sceneName;
     [SerializeField] private float fadeOutTime;
     [SerializeField] private CanvasGroup canvasGroup;
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip audioClip;
+    [SerializeField] private Inventory inventory;
+    [SerializeField] private bool saveInv;
     private float _timer;
-    public void Interact()
+    private PlayerController player;
+    public void Interact(GameObject interactor)
     {
+        player = interactor.GetComponent<PlayerController>();
         player.FreezePlayer(true);
         StartCoroutine(FadeOut());
+        if (saveInv)
+        {
+            inventory.SaveRoundInfo();   
+        }
     }
-
-    private void SaveRoundInfo()
-    {
-        canvasGroup.alpha = 0;
-    }
+    
     private IEnumerator FadeOut()
     {
         while (_timer <= fadeOutTime)
@@ -32,7 +36,7 @@ public class EndRound : MonoBehaviour, IInteractable
             yield return null;
         }
         audioSource.PlayOneShot(audioClip);
-        player.ZeroPosition();
+        player.ZeroPosition(ZeroPoss);
         yield return new WaitForSeconds(3.5f);
         SceneManager.LoadScene(sceneName);
     }

@@ -3,6 +3,8 @@ using UnityEngine;
 public class ClickSound : MonoBehaviour, IInteractable
 {
     [SerializeField] private AudioClip audioClip;
+    [SerializeField] private bool createSource;
+    [SerializeField] private float destroyTimer;
     private AudioSource _audioSource;
 
     private void Awake()
@@ -10,9 +12,19 @@ public class ClickSound : MonoBehaviour, IInteractable
         _audioSource = GetComponent<AudioSource>();
     }
     
-    public void Interact()
+    public void Interact(GameObject interactor)
     {
-        Debug.Log("Init");
-        _audioSource.PlayOneShot(audioClip);
+        if (createSource)
+        {
+            GameObject newObj = Instantiate(new GameObject(), transform.position, transform.rotation);
+            AudioSource newSource = newObj.AddComponent<AudioSource>();
+            newSource.PlayOneShot(audioClip);
+            Destroy(newObj, destroyTimer);
+        }
+        else
+        {
+            _audioSource.PlayOneShot(audioClip);
+        }
+        
     }
 }

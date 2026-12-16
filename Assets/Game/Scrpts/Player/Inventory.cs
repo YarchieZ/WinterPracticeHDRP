@@ -20,7 +20,24 @@ public class Inventory : MonoBehaviour
     [SerializeField] private Sprite organics;
     [SerializeField] private Sprite metals;
     [SerializeField] private Sprite plastic;
-    
+    private ResourceManager _resourceManager;
+
+    public void SetPlayer(ResourceManager resourceManager)
+    {
+        _resourceManager = resourceManager;
+        
+    }
+
+    public void SaveRoundInfo()
+    {
+        foreach (InventorySlot slot in slots)
+        {
+            if (slot.isBlocked)
+            {
+                _resourceManager.AddResource(slot.resourceType, slot.value);
+            }
+        }
+    }
 
     public void AddItem(ResourceType type, int value)
     {

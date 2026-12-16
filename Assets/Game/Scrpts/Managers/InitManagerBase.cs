@@ -1,13 +1,24 @@
 using UnityEngine;
 
-public class InitManagerRound : MonoBehaviour
+public class InitManagerBase : MonoBehaviour
 {
+    [SerializeField] private PlayerController playerPrefab;
+    [SerializeField] private Transform playerSpawn;
     private PlayerController _player;
     private void Awake()
     {
+        Bootstrap();
+    }
+
+    public void Bootstrap()
+    {
         _player = FindAnyObjectByType<PlayerController>();
-        _player.ZeroPosition();
+        if (_player == null)
+        {
+            _player = Instantiate(playerPrefab, playerSpawn.position, playerSpawn.rotation);
+        }
+
+        _player.ZeroPosition(playerSpawn);
         _player.FreezePlayer(false);
-        
     }
 }

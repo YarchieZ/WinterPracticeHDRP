@@ -84,12 +84,12 @@ public class PlayerController : MonoBehaviour
         _blocker = freeze;
     }
     
-    public void ZeroPosition()
+    public void ZeroPosition(Transform ZeroPos)
     {
         _moveX = 0;
         _moveY = 0;
         _verticalVelocity = 0f;
-        transform.position = new Vector3(0f, 0f, 0f);
+        transform.position = ZeroPos.position;
         Physics.SyncTransforms();
     }
     
