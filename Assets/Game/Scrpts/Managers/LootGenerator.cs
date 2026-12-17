@@ -33,7 +33,7 @@ public class LootGenerator : MonoBehaviour
                     GameObject selectedItem = lootbar[UnityEngine.Random.Range(0, lootbar.Length)];
                     if (selectedItem != null)
                     {
-                        GameObject spawnedItem = Instantiate(selectedItem, spawnPoint.spawnPoint.position, spawnPoint.spawnPoint.rotation);
+                        GameObject spawnedItem = Instantiate(selectedItem, spawnPoint.spawnPoint);
 
                         if (spawnedItem.GetComponent<CollectableTrash>() != null)
                         {

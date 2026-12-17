@@ -1,22 +1,27 @@
 using System;
 using TMPro;
-using UnityEditor.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
 [Serializable]
 public class InventorySlot
 {
+    [SerializeField] private GameObject slot;
     public ResourceType resourceType;
     public Image image;
     public TextMeshProUGUI tmp;
     public int value;
     public bool isBlocked;
 
+    public void SetActive(bool active)
+    {
+        slot.SetActive(active);
+    }
 }
+
 public class Inventory : MonoBehaviour
 {
-    [SerializeField] private  InventorySlot[] slots;
+    [SerializeField] private InventorySlot[] slots;
     [SerializeField] private Sprite organics;
     [SerializeField] private Sprite metals;
     [SerializeField] private Sprite plastic;
@@ -25,7 +30,10 @@ public class Inventory : MonoBehaviour
     public void SetPlayer(ResourceManager resourceManager)
     {
         _resourceManager = resourceManager;
-        
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i].SetActive(i < _resourceManager.SlotCount);
+        }
     }
 
     public void SaveRoundInfo()
@@ -39,21 +47,22 @@ public class Inventory : MonoBehaviour
         }
     }
 
-    public void AddItem(ResourceType type, int value)
+    public bool AddItem(ResourceType type, int value)
     {
-        foreach (InventorySlot slot in slots)
+        for (int i = 0; i < _resourceManager.SlotCount; i++)
         {
-            if (slot.isBlocked == false)
-            {
-                slot.resourceType = type;
-                slot.value = value;
-                slot.tmp.text = value.ToString();
-                slot.tmp.gameObject.SetActive(true);
-                slot.isBlocked = true;
-                SelectSprite(type, slot.image);
-                break;
-            }
+            InventorySlot slot = slots[i];
+            if (slot.isBlocked) continue;
+
+            slot.resourceType = type;
+            slot.value = value;
+            slot.tmp.text = value.ToString();
+            slot.tmp.gameObject.SetActive(true);
+            slot.isBlocked = true;
+            SelectSprite(type, slot.image);
+            return true;
         }
+        return false;
     }
 
     private void SelectSprite(ResourceType type, Image image)

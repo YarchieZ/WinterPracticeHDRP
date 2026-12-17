@@ -22,7 +22,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 6.83
+      value: 6.833495
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalPosition.y
@@ -30,23 +30,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2.1675286
+      value: 2.166285
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071068
+      value: 0.68299884
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0.18306446
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0.18306446
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.7071068
+      value: 0.68299884
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -54,7 +54,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: -30.009
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z

@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,6 +8,7 @@ public interface IInteractable
 }
 public class InteractionManager : MonoBehaviour
 {
+    [SerializeField] private TextMeshProUGUI tooltipText;
     [SerializeField] private float interactionDistance = 3f;
 
     internal GameObject CurrentTarget { get; private set; }
@@ -37,23 +39,18 @@ public class InteractionManager : MonoBehaviour
 
     private void Update()
     {
-        if (InteractionCamera == null)
-        {
-            InteractionCamera = Camera.main;
-        }
-
         CurrentTarget = FindTarget();
         if (!_interactPressed)
         {
             return;
         }
-
+        
         _interactPressed = false;
         if (CurrentTarget == null)
         {
             return;
         }
-
+        
         foreach (IInteractable interactable in CurrentTarget.GetComponents<IInteractable>())
         {
             interactable.Interact(gameObject);

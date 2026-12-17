@@ -8,7 +8,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float moveSpeed;
     [SerializeField] private float gravity;
     [SerializeField] private float jumpHeight;
-    [SerializeField] bool _blocker; 
+    [SerializeField] private AudioClip steps;
+    [SerializeField] bool _blocker;
+    private AudioSource _audioSource;
+    private bool _isMoving;
     private CharacterController _controller;
     private float _verticalVelocity;
     private float _moveX;
@@ -16,6 +19,8 @@ public class PlayerController : MonoBehaviour
     private float _lookDirY;
     private float _lookDirX;
     private Vector3 _lookInput;
+
+    public int SpeedLevel { get; private set; }
     
     private void Awake()
     {
@@ -23,7 +28,10 @@ public class PlayerController : MonoBehaviour
     }
     private void Bootstrap()
     {
+        
         DontDestroyOnLoad(gameObject);
+        _audioSource = GetComponent<AudioSource>();
+        _audioSource.mute = true;
         Cursor.lockState = CursorLockMode.Locked;
         _controller = GetComponent<CharacterController>();
         _lookDirY = cam.transform.eulerAngles.x;
@@ -32,6 +40,18 @@ public class PlayerController : MonoBehaviour
 
     public void OnMove(InputAction.CallbackContext context)
     {
+        if (context.started && _controller.isGrounded)
+        {
+            _audioSource.mute = false;
+        }
+        else if (context.canceled)
+        {
+            _audioSource.mute = true;
+        }
+        else if (!_controller.isGrounded)
+        {
+            _audioSource.mute = true;
+        }
         _moveX = context.ReadValue<Vector2>().x;
         _moveY = context.ReadValue<Vector2>().y;
     }
@@ -77,6 +97,14 @@ public class PlayerController : MonoBehaviour
         _verticalVelocity -= gravity * Time.deltaTime;
         moveVector.y = _verticalVelocity * Time.deltaTime;
         _controller.Move(moveVector);
+    }
+
+    public void UpgradeSpeed(float amount)
+    {
+        if (SpeedLevel >= 3) return;
+
+        moveSpeed += amount;
+        SpeedLevel++;
     }
 
     public void FreezePlayer(bool freeze)

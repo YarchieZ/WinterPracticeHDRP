@@ -13,7 +13,9 @@ public class CollectableTrash : MonoBehaviour, IInteractable
     }
     public void Interact(GameObject interactor)
     {
-        _inventory.AddItem(resourceType, value);
-        Destroy(gameObject);
+        if (_inventory.AddItem(resourceType, value))
+        {
+            Destroy(gameObject);
+        }
     }
 }

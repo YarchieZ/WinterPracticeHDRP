@@ -13,7 +13,12 @@ public class ResourceManager : MonoBehaviour
     public int Organics { get; private set; }
     public int Plastics { get; private set; }
     public int Metals { get; private set; }
-    
+    public int SlotCount { get; private set; } = 3;
+
+    public void AddSlot()
+    {
+        if (SlotCount < 5) SlotCount++;
+    }
 
     public void SetResource(ResourceType resourceType, int value)
     {
