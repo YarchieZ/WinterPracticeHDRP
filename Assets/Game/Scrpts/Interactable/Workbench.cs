@@ -9,60 +9,56 @@ public class Workbench : MonoBehaviour, IInteractable
     [Serializable]
     private class Recipe
     {
-        public GameObject prefab;
-        public int organics;
-        public int metals;
-        public int plastics;
+        [SerializeField] private Present prefab;
+        [SerializeField] private Sprite icon;
+        [SerializeField] private int organics;
+        [SerializeField] private int metals;
+        [SerializeField] private int plastics;
+        private PresentRow _row;
 
-        public bool CanCraft(ResourceManager resources)
+        public void Setup(Workbench bench)
         {
-            return prefab != null && organics >= 0 && metals >= 0 && plastics >= 0 &&
-                   resources.Organics >= organics && resources.Metals >= metals && resources.Plastics >= plastics;
-        }
-    }
-
-    [Serializable]
-    private class RecipeRow
-    {
-        public TMP_Text organics;
-        public TMP_Text metals;
-        public TMP_Text plastics;
-        public Button craftButton;
-        public TMP_Text buttonLabel;
-
-        public void Refresh(Recipe recipe, ResourceManager resources)
-        {
-            ShowCost(organics, recipe.organics, resources.Organics);
-            ShowCost(metals, recipe.metals, resources.Metals);
-            ShowCost(plastics, recipe.plastics, resources.Plastics);
-            craftButton.interactable = recipe.CanCraft(resources);
-            buttonLabel.text = craftButton.interactable ? "CRAFT" : "NEED MORE";
-            if (recipe.prefab == null)
-            {
-                buttonLabel.text = "UNAVAILABLE";
-            }
-            buttonLabel.color = craftButton.interactable ? Color.white : new Color32(218, 204, 185, 255);
+            _row = Instantiate(bench.row, bench.row.transform.parent);
+            _row.Setup(prefab.name, icon, () => Craft(bench));
         }
 
-        private void ShowCost(TMP_Text label, int cost, int available)
+        private bool HasResources(ResourceManager resources)
         {
-            label.text = cost.ToString();
-            label.color = available >= cost ? Color.white : new Color32(255, 135, 120, 255);
+            return resources.Organics >= organics && resources.Metals >= metals && resources.Plastics >= plastics;
+        }
+
+        private void Craft(Workbench bench)
+        {
+            if (!bench._isOpen || !HasResources(bench._resources)) return;
+            if (!bench._presents.CanMake(prefab, bench.recipes.Length)) return;
+
+            bench._presents.Craft(prefab, bench.giftSpawn);
+            bench.craftSource.PlayOneShot(bench.craftSounds[UnityEngine.Random.Range(0, bench.craftSounds.Length)]);
+            bench._resources.RemoveResource(ResourceType.Organics, organics);
+            bench._resources.RemoveResource(ResourceType.Metals, metals);
+            bench._resources.RemoveResource(ResourceType.Plastics, plastics);
+            bench.Close();
+        }
+
+        public void Refresh(Workbench bench)
+        {
+            _row.ShowCosts(bench._resources, organics, metals, plastics);
+            bool allowed = bench._presents.CanMake(prefab, bench.recipes.Length);
+            _row.SetState(bench._presents.Delivered(prefab), allowed, HasResources(bench._resources));
         }
     }
 
     [SerializeField] private Transform giftSpawn;
-    [SerializeField] private Recipe smallGift;
-    [SerializeField] private Recipe mediumGift;
-    [SerializeField] private Recipe largeGift;
+    [SerializeField] private AudioSource craftSource;
+    [SerializeField] private AudioClip[] craftSounds;
+    [SerializeField] private Recipe[] recipes;
+    [SerializeField] private PresentRow row;
     [SerializeField] private GameObject menu;
     [SerializeField] private Button closeButton;
     [SerializeField] private TMP_Text organicsCount;
     [SerializeField] private TMP_Text metalsCount;
     [SerializeField] private TMP_Text plasticsCount;
-    [SerializeField] private RecipeRow smallRow;
-    [SerializeField] private RecipeRow mediumRow;
-    [SerializeField] private RecipeRow largeRow;
+    private PlayerPresents _presents;
     private ResourceManager _resources;
     private PlayerController _player;
     private InteractionManager _interaction;
@@ -73,44 +69,30 @@ public class Workbench : MonoBehaviour, IInteractable
 
     private void Start()
     {
-        PlayerController player = FindAnyObjectByType<PlayerController>();
-        if (player != null)
-        {
-            BindPlayer(player);
-        }
+        _player = FindAnyObjectByType<PlayerController>();
+        _presents = _player.GetComponent<PlayerPresents>();
+        _resources = _player.GetComponent<ResourceManager>();
+        _interaction = _player.GetComponent<InteractionManager>();
+        _settings = _player.GetComponentInChildren<SettingsMenu>();
+        _presents.Spawn(giftSpawn);
 
         closeButton.onClick.AddListener(Close);
-        smallRow.craftButton.onClick.AddListener(() => Craft(smallGift));
-        mediumRow.craftButton.onClick.AddListener(() => Craft(mediumGift));
-        largeRow.craftButton.onClick.AddListener(() => Craft(largeGift));
-    }
-
-    private void BindPlayer(PlayerController player)
-    {
-        _player = player;
-        _resources = player.GetComponent<ResourceManager>();
-        _interaction = player.GetComponent<InteractionManager>();
-        _settings = player.GetComponentInChildren<SettingsMenu>();
+        foreach (Recipe recipe in recipes)
+        {
+            recipe.Setup(this);
+        }
     }
 
     public void Interact(GameObject interactor)
     {
-        if (_isOpen || !isActiveAndEnabled || Time.timeScale == 0f || interactor == null)
-        {
-            return;
-        }
+        if (_isOpen || _player.IsFrozen || Time.timeScale == 0f) return;
 
-        if (_player == null || _player.gameObject != interactor)
+        if (_presents.Pending != null)
         {
-            if (!interactor.TryGetComponent(out PlayerController player))
+            if (_presents.Held == null)
             {
-                return;
+                _player.GetComponent<PlayerTooltip>().Show("Pick up the present on the workbench");
             }
-            BindPlayer(player);
-        }
-
-        if (_resources == null || _interaction == null || giftSpawn == null)
-        {
             return;
         }
 
@@ -119,28 +101,11 @@ public class Workbench : MonoBehaviour, IInteractable
         _previousVisibility = Cursor.visible;
         _player.FreezePlayer(true);
         _interaction.enabled = false;
-        if (_settings != null)
-        {
-            _settings.enabled = false;
-        }
+        _settings.enabled = false;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         Refresh();
         menu.SetActive(true);
-    }
-
-    private void Craft(Recipe recipe)
-    {
-        if (!_isOpen || _resources == null || giftSpawn == null || !recipe.CanCraft(_resources))
-        {
-            return;
-        }
-
-        Instantiate(recipe.prefab, giftSpawn.position, giftSpawn.rotation * recipe.prefab.transform.localRotation);
-        _resources.RemoveResource(ResourceType.Organics, recipe.organics);
-        _resources.RemoveResource(ResourceType.Metals, recipe.metals);
-        _resources.RemoveResource(ResourceType.Plastics, recipe.plastics);
-        Refresh();
     }
 
     private void Refresh()
@@ -148,9 +113,10 @@ public class Workbench : MonoBehaviour, IInteractable
         organicsCount.text = _resources.Organics.ToString();
         metalsCount.text = _resources.Metals.ToString();
         plasticsCount.text = _resources.Plastics.ToString();
-        smallRow.Refresh(smallGift, _resources);
-        mediumRow.Refresh(mediumGift, _resources);
-        largeRow.Refresh(largeGift, _resources);
+        foreach (Recipe recipe in recipes)
+        {
+            recipe.Refresh(this);
+        }
     }
 
     private void LateUpdate()

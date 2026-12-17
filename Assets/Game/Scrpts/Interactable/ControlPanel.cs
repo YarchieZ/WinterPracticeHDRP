@@ -46,6 +46,8 @@ public class ControlPanel : MonoBehaviour, IInteractable
     [SerializeField] private Price flashlightPrice;
     [SerializeField] private Price fourthSlotPrice;
     [SerializeField] private Price fifthSlotPrice;
+    [SerializeField] private Price gunPrice;
+    [SerializeField] private Price ammoPrice;
     [SerializeField] private GameObject menu;
     [SerializeField] private Button closeButton;
     [SerializeField] private TMP_Text organicsCount;
@@ -72,8 +74,16 @@ public class ControlPanel : MonoBehaviour, IInteractable
     [SerializeField] private Button slotButton;
     [SerializeField] private TMP_Text slotLabel;
 
+    [SerializeField] private TMP_Text gunCapacity;
+    [SerializeField] private TMP_Text gunOrganics;
+    [SerializeField] private TMP_Text gunMetals;
+    [SerializeField] private TMP_Text gunPlastics;
+    [SerializeField] private Button gunButton;
+    [SerializeField] private TMP_Text gunLabel;
+
     private PlayerController _player;
     private FlashLight _flashLight;
+    private SnowGun _gun;
     private ResourceManager _resources;
 
     private void Start()
@@ -82,6 +92,7 @@ public class ControlPanel : MonoBehaviour, IInteractable
         speedButton.onClick.AddListener(BuySpeed);
         lightButton.onClick.AddListener(BuyFlashlight);
         slotButton.onClick.AddListener(BuySlot);
+        gunButton.onClick.AddListener(BuyGunUpgrade);
     }
 
     public void Interact(GameObject interactor)
@@ -90,6 +101,7 @@ public class ControlPanel : MonoBehaviour, IInteractable
 
         _player = interactor.GetComponent<PlayerController>();
         _flashLight = interactor.GetComponent<FlashLight>();
+        _gun = interactor.GetComponent<SnowGun>();
         _resources = interactor.GetComponent<ResourceManager>();
         Refresh();
         SetMenu(true);
@@ -151,11 +163,47 @@ public class ControlPanel : MonoBehaviour, IInteractable
         Refresh();
     }
 
+    private Price GetGunPrice()
+    {
+        return _gun.Capacity == 0 ? gunPrice : ammoPrice;
+    }
+
+    private void BuyGunUpgrade()
+    {
+        Price price = GetGunPrice();
+        if (_gun.Capacity == _gun.NextCapacity || !price.CanBuy(_resources)) return;
+
+        price.Pay(_resources);
+        _gun.Upgrade();
+        Refresh();
+    }
+
+    private void RefreshGun()
+    {
+        int capacity = _gun.Capacity;
+        if (capacity == _gun.NextCapacity)
+        {
+            gunCapacity.text = capacity + " SNOWBALLS";
+            gunOrganics.text = gunMetals.text = gunPlastics.text = "";
+            gunButton.interactable = false;
+            gunLabel.text = "MAX";
+            return;
+        }
+
+        Price price = GetGunPrice();
+        price.Show(_resources, gunOrganics, gunMetals, gunPlastics);
+        gunCapacity.text = capacity == 0 ? _gun.NextCapacity + " SNOWBALLS" : "AMMO " + capacity + "  +" + (_gun.NextCapacity - capacity);
+        gunButton.interactable = price.CanBuy(_resources);
+        gunLabel.text = capacity == 0 ? "UNLOCK" : "UPGRADE";
+        if (!gunButton.interactable) gunLabel.text = "NEED MORE";
+    }
+
     private void Refresh()
     {
         organicsCount.text = _resources.Organics.ToString();
         metalsCount.text = _resources.Metals.ToString();
         plasticsCount.text = _resources.Plastics.ToString();
+        RefreshGun();
 
         speedLevel.text = "LEVEL " + _player.SpeedLevel + "/3";
         if (_player.SpeedLevel >= 3)

@@ -8,7 +8,6 @@ public class PlayerEnergy : MonoBehaviour
     [SerializeField] private float maxEnergyAmount;
     private float _currentEnergy;
 
-
     private void Awake()
     {
         Bootstrap();
@@ -21,14 +20,13 @@ public class PlayerEnergy : MonoBehaviour
     
     private void Update()
     {
-        if (_currentEnergy > 0f)
+        _currentEnergy = Mathf.Max(0f, _currentEnergy - Time.deltaTime);
+        energySlider.value = _currentEnergy / maxEnergyAmount;
+
+        if (_currentEnergy <= 0f)
         {
-            _currentEnergy -= Time.deltaTime;
-            energySlider.value = _currentEnergy / maxEnergyAmount;
-        }
-        else
-        {
-            
+            enabled = false;
+            GetComponent<RoundFailure>().LoseRound();
         }
     }
     

@@ -19,6 +19,7 @@ public class InitManagerBase : MonoBehaviour
         }
 
         _player.ZeroPosition(playerSpawn);
+        _player.GetComponent<SnowGun>().SetRound(false);
         _player.FreezePlayer(false);
     }
 }

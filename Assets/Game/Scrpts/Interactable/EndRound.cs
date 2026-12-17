@@ -19,12 +19,12 @@ public class EndRound : MonoBehaviour, IInteractable
     private PlayerController player;
     public void Interact(GameObject interactor)
     {
-        if (_alreadyPressed)
+        player = interactor.GetComponent<PlayerController>();
+        if (_alreadyPressed || player.IsFrozen)
         {
             return;
         }
         _alreadyPressed = true;
-        player = interactor.GetComponent<PlayerController>();
         player.FreezePlayer(true);
         StartCoroutine(FadeOut());
         if (saveInv)

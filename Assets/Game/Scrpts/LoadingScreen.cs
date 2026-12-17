@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Threading;
 using UnityEngine;
 
 public class LoadingScreen : MonoBehaviour
@@ -23,5 +22,12 @@ public class LoadingScreen : MonoBehaviour
             yield return null;
         }
         canvasGroup.alpha = 0f;
+
+        if (gameObject.scene.name == "MainBase" && !PlayerPrefs.HasKey("ControlsShown"))
+        {
+            FindAnyObjectByType<PlayerTooltip>().Show("E - Interact     F - Flashlight", 5f);
+            PlayerPrefs.SetInt("ControlsShown", 1);
+            PlayerPrefs.Save();
+        }
     }
 }

@@ -24,6 +24,7 @@ public class InitManagerRound : MonoBehaviour
         }
         inventory.SetPlayer(_player.gameObject.GetComponent<ResourceManager>());
         _player.ZeroPosition(spawnPosition);
+        _player.GetComponent<SnowGun>().SetRound(true);
         _player.FreezePlayer(false);
         BindSnowfall();
     }

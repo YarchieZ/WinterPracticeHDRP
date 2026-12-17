@@ -1,14 +1,20 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
+    [SerializeField] private LayerMask footstepLayerMask;
+    [SerializeField] private AudioConfig[] audioConfigs;
+    [SerializeField] private Transform overlapPos;
     [SerializeField] private Transform cam;
     [SerializeField] private float sensitivity;
     [SerializeField] private float moveSpeed;
+    [SerializeField] private float crouchSpeed;
+    [SerializeField] private float crouchOffset;
     [SerializeField] private float gravity;
     [SerializeField] private float jumpHeight;
-    [SerializeField] private AudioClip steps;
+    [SerializeField] private float overlapRadius;
     [SerializeField] bool _blocker;
     private AudioSource _audioSource;
     private bool _isMoving;
@@ -19,8 +25,11 @@ public class PlayerController : MonoBehaviour
     private float _lookDirY;
     private float _lookDirX;
     private Vector3 _lookInput;
+    private Vector3 _standingCameraPosition;
 
     public int SpeedLevel { get; private set; }
+    public bool IsFrozen => _blocker;
+    public bool IsCrouching { get; private set; }
     
     private void Awake()
     {
@@ -34,6 +43,7 @@ public class PlayerController : MonoBehaviour
         _audioSource.mute = true;
         Cursor.lockState = CursorLockMode.Locked;
         _controller = GetComponent<CharacterController>();
+        _standingCameraPosition = cam.localPosition;
         _lookDirY = cam.transform.eulerAngles.x;
         _lookDirX = cam.transform.eulerAngles.y;
     }
@@ -48,10 +58,10 @@ public class PlayerController : MonoBehaviour
         {
             _audioSource.mute = true;
         }
-        else if (!_controller.isGrounded)
+        /*else if (!_controller.isGrounded)
         {
             _audioSource.mute = true;
-        }
+        }*/
         _moveX = context.ReadValue<Vector2>().x;
         _moveY = context.ReadValue<Vector2>().y;
     }
@@ -66,6 +76,26 @@ public class PlayerController : MonoBehaviour
         if (!context.performed || _blocker || !_controller.isGrounded) return;
 
         _verticalVelocity = Mathf.Sqrt(2f * gravity * jumpHeight);
+    }
+
+    public void OnCrouch(InputAction.CallbackContext context)
+    {
+        if (context.performed && !_blocker && Time.timeScale > 0f)
+        {
+            IsCrouching = true;
+            cam.localPosition = _standingCameraPosition + Vector3.down * crouchOffset;
+        }
+        else if (context.canceled)
+        {
+            IsCrouching = false;
+            cam.localPosition = _standingCameraPosition;
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        if (_blocker) return;
+        ChangeClip();
     }
 
     private void Update()
@@ -89,7 +119,8 @@ public class PlayerController : MonoBehaviour
     {
         Vector3 moveVector = new Vector3(_moveX, 0, _moveY);
         moveVector = transform.TransformDirection(moveVector);
-        moveVector *= moveSpeed * Time.deltaTime;
+        float speed = IsCrouching ? crouchSpeed : moveSpeed;
+        moveVector *= speed * Time.deltaTime;
         if (_controller.isGrounded && _verticalVelocity < 0f)
         {
             _verticalVelocity = -2f;
@@ -99,6 +130,23 @@ public class PlayerController : MonoBehaviour
         _controller.Move(moveVector);
     }
 
+    private void ChangeClip()
+    {
+        var colliders = Physics.OverlapSphere(overlapPos.position, overlapRadius, footstepLayerMask);
+        if (colliders.Length > 0)
+        {
+            foreach (var audioConfig in audioConfigs)
+            {
+                if (LayerMaskUtil.ContainsLayer(audioConfig.layerMask, colliders[0].gameObject))
+                {
+                    if (_audioSource.clip == audioConfig.footsteps) return;
+                    _audioSource.clip = audioConfig.footsteps;
+                    _audioSource.Play();
+                    break;
+                }
+            }
+        }
+    }
     public void UpgradeSpeed(float amount)
     {
         if (SpeedLevel >= 3) return;
@@ -120,6 +168,17 @@ public class PlayerController : MonoBehaviour
         transform.position = ZeroPos.position;
         Physics.SyncTransforms();
     }
-    
-    
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.DrawSphere(overlapPos.position, overlapRadius);
+    }
+}
+
+
+[Serializable]
+public class AudioConfig
+{
+    public  AudioClip footsteps;
+    public LayerMask layerMask;
 }

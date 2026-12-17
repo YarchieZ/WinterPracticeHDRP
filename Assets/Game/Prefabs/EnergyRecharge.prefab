@@ -10,15 +10,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.5834
+      value: 1.9
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.5834
+      value: 1.9
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.5834
+      value: 1.9
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6ae2e3c9e138b3048aa7ce1e2d3f5034, type: 3}
       propertyPath: m_LocalPosition.x
@@ -142,7 +142,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 161a305ae4de6924d96bd90850bb386a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnergyRecharge
-  energyAmount: 50
+  energyAmount: 75
 --- !u!82 &5317779016592330692
 AudioSource:
   m_ObjectHideFlags: 0
@@ -156,7 +156,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.444
   m_Pitch: 1
   Loop: 0
   Mute: 0

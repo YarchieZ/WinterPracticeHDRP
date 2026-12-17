@@ -1,12 +1,9 @@
 using System.Collections;
-using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class FlashLight : MonoBehaviour
 {
-    [SerializeField] private TextMeshProUGUI tooltipText;
     [SerializeField] private GameObject flashLight;
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip off;
@@ -34,10 +31,8 @@ public class FlashLight : MonoBehaviour
         {
             if (_isBroken)
             {
-                StopCoroutine(FlashlightTooltip());
                 audioSource.PlayOneShot(on);
-                tooltipText.text = "Flashlight is broken";
-                StartCoroutine(FlashlightTooltip());
+                GetComponent<PlayerTooltip>().Show("Flashlight is on cooldown");
                 return;
             }
             StopCoroutine(BrokenFlashlight());
@@ -72,9 +67,4 @@ public class FlashLight : MonoBehaviour
         _isBroken = false;
     }
 
-    private IEnumerator FlashlightTooltip()
-    {
-        yield return new WaitForSeconds(2f);
-        tooltipText.text = "";
-    }
 }
